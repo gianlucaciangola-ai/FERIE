@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FERIE" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <title>Richiesta Ferie / Permessi</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 9px;
+    }
+    h1 {
+      margin: 0 0 2px;
+      font-size: 20px;
+      color: #1e40af;
+    }
+    p.sub {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .btn-reset {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-reset:active {
+      background: #e2e8f0;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 10px 0 5px;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px; /* Evita lo zoom automatico su iPhone */
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #1e40af;
+      background: #ffffff;
+    }
+    .periodo-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .periodo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .periodo-titolo {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e40af;
+      text-transform: uppercase;
+    }
+    .btn-rimuovi {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .flag-singolo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .flag-singolo input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #1e40af;
+      cursor: pointer;
+    }
+    .row-date {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .row-date.singolo {
+      grid-template-columns: 1fr;
+    }
+    .box-al {
+      display: block;
+    }
+    .box-note-periodo {
+      display: none;
+      margin-top: 4px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+    .btn-add {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-add:active {
+      background: #dbeafe;
+    }
+    .mail-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 18px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .mail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mail-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+    }
+    .btn-edit-mail {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mail-summary {
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .mail-edit-form {
+      display: none;
+      margin-top: 8px;
+    }
+    .mail-edit-form input {
+      font-size: 13px;
+      padding: 9px 10px;
+      margin-top: 4px;
+      background: #ffffff;
+    }
+    .mail-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-save-mail {
+      flex: 1;
+      background: #1e40af;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-default-mail {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .error {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+      font-weight: 600;
+    }
+    .btn-invia {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #1e40af;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-invia:active {
+      background: #1d4ed8;
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-bar">
+      <div class="brand-row">
+        <img src="icon.svg" alt="FERIE" class="brand-icon" />
+        <div>
+          <h1>Richiesta Ferie / Permessi</h1>
+          <p class="sub">Compila i campi e genera la mail.</p>
+        </div>
+      </div>
+      <button type="button" class="btn-reset" onclick="ripristinaForm()">Ripristina</button>
+    </div>
+
+    <div id="lista-periodi"></div>
+
+    <button type="button" class="btn-add" onclick="aggiungiPeriodo()">+ Aggiungi un altro periodo</button>
+
+    <div class="mail-box">
+      <div class="mail-header">
+        <span class="mail-title">Destinatari</span>
+        <button type="button" class="btn-edit-mail" id="btnToggleMail" onclick="toggleModificaMail()">Modifica</button>
+      </div>
+
+      <div class="mail-summary" id="mailSummary"></div>
+
+      <div class="mail-edit-form" id="mailEditForm">
+        <label for="mailA" style="margin:0; font-size:12px;">A (separati da "; "):</label>
+        <input type="text" id="mailA" />
+
+        <label for="mailCC" style="margin:8px 0 0; font-size:12px;">CC (separati da "; "):</label>
+        <input type="text" id="mailCC" />
+
+        <div class="mail-actions">
+          <button type="button" class="btn-save-mail" onclick="salvaDestinatari()">Salva su questo dispositivo</button>
+          <button type="button" class="btn-default-mail" onclick="ripristinaDestinatariDefault()">Predefiniti</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="errore" class="error"></div>
+
+    <button type="button" class="btn-invia" onclick="generaEmail()">Genera Email</button>
+  </div>
+
+  <script>
+    const DEFAULT_A = "gianluca.ciangola@e-distribuzione.com; luigi.giustini@e-distribuzione.com";
+    const DEFAULT_CC = "oana.ciubotaru@e-distribuzione.com";
+    const STORAGE_KEY_A = "ferie_app_mail_a_v1";
+    const STORAGE_KEY_CC = "ferie_app_mail_cc_v1";
+
+    function pulisciIndirizzi(testo) {
+      return testo
+        .split(/[,;]+/)
+        .map(addr => addr.trim())
+        .filter(Boolean)
+        .join("; ");
+    }
+
+    function caricaDestinatari() {
+      let savedA = null;
+      let savedCC = null;
+      try {
+        savedA = localStorage.getItem(STORAGE_KEY_A);
+        savedCC = localStorage.getItem(STORAGE_KEY_CC);
+      } catch (e) {
+        // Ignora eventuali blocchi di storage del browser
+      }
+
+      const valoreA = savedA !== null ? pulisciIndirizzi(savedA) : DEFAULT_A;
+      const valoreCC = savedCC !== null ? pulisciIndirizzi(savedCC) : DEFAULT_CC;
+
+      document.getElementById("mailA").value = valoreA;
+      document.getElementById("mailCC").value = valoreCC;
+      aggiornaRiepilogoMail();
+    }
+
+    function aggiornaRiepilogoMail() {
+      const a = pulisciIndirizzi(document.getElementById("mailA").value) || "(nessuno)";
+      const cc = pulisciIndirizzi(document.getElementById("mailCC").value) || "(nessuno)";
+      document.getElementById("mailSummary").innerHTML =
+        `<div><strong>A:</strong> ${a}</div><div><strong>CC:</strong> ${cc}</div>`;
+    }
+
+    function toggleModificaMail() {
+      const form = document.getElementById("mailEditForm");
+      const btn = document.getElementById("btnToggleMail");
+      const isOpen = form.style.display === "block";
+
+      if (isOpen) {
+        form.style.display = "none";
+        btn.textContent = "Modifica";
+      } else {
+        form.style.display = "block";
+        btn.textContent = "Chiudi";
+        document.getElementById("mailA").focus();
+      }
+    }
+
+    function salvaDestinatari() {
+      const inputA = document.getElementById("mailA");
+      const inputCC = document.getElementById("mailCC");
+      const pulitoA = pulisciIndirizzi(inputA.value);
+      const pulitoCC = pulisciIndirizzi(inputCC.value);
+
+      inputA.value = pulitoA;
+      inputCC.value = pulitoCC;
+
+      try {
+        localStorage.setItem(STORAGE_KEY_A, pulitoA);
+        localStorage.setItem(STORAGE_KEY_CC, pulitoCC);
+      } catch (e) {
+        // Ignora eventuali blocchi di storage
+      }
+
+      aggiornaRiepilogoMail();
+      document.getElementById("mailEditForm").style.display = "none";
+      document.getElementById("btnToggleMail").textContent = "Modifica";
+    }
+
+    function ripristinaDestinatariDefault() {
+      document.getElementById("mailA").value = DEFAULT_A;
+      document.getElementById("mailCC").value = DEFAULT_CC;
+      try {
+        localStorage.removeItem(STORAGE_KEY_A);
+        localStorage.removeItem(STORAGE_KEY_CC);
+      } catch (e) {
+        // Ignora eventuali blocchi di storage
+      }
+      aggiornaRiepilogoMail();
+    }
+
+    function creaBloccoPeriodo(mostraRimuovi) {
+      const div = document.createElement("div");
+      div.className = "periodo-card";
+      div.innerHTML = `
+        <div class="periodo-header">
+          <span class="periodo-titolo">Periodo</span>
+          ${mostraRimuovi ? '<button type="button" class="btn-rimuovi" onclick="rimuoviPeriodo(this)">Rimuovi</button>' : ''}
+        </div>
+        <label class="flag-singolo">
+          <input type="checkbox" class="input-singolo" checked onchange="gestisciGiornoSingolo(this)" />
+          <span>Giorno singolo</span>
+        </label>
+        <div class="row-date singolo">
+          <div>
+            <label>Dal</label>
+            <input type="date" class="input-dal" required />
+          </div>
+          <div class="box-al" style="display:none;">
+            <label>Al</label>
+            <input type="date" class="input-al" />
+          </div>
+        </div>
+        <label>Permessi ad ore (opzionale)</label>
+        <input type="text" class="input-ore" placeholder="Es. 2 ore, 4 ore, 09:00-11:00..." />
+        <label>Motivazione</label>
+        <select class="input-motivo" onchange="gestisciMotivoPeriodo(this)" required>
+          <option value="">-- Seleziona --</option>
+          <option value="FERIE">FERIE</option>
+          <option value="FA">FA</option>
+          <option value="DONAZIONE SANGUE">DONAZIONE SANGUE</option>
+          <option value="104">104</option>
+          <option value="MALATTIA">MALATTIA</option>
+          <option value="ALTRO">ALTRO</option>
+        </select>
+        <div class="box-note-periodo">
+          <label>Dettagli motivazione (ALTRO)</label>
+          <textarea class="input-note" placeholder="Specifica qui i dettagli..."></textarea>
+        </div>
+      `;
+      return div;
+    }
+
+    function gestisciGiornoSingolo(checkboxEl) {
+      const card = checkboxEl.closest(".periodo-card");
+      const rowDate = card.querySelector(".row-date");
+      const boxAl = card.querySelector(".box-al");
+      const inputDal = card.querySelector(".input-dal");
+      const inputAl = card.querySelector(".input-al");
+
+      if (checkboxEl.checked) {
+        boxAl.style.display = "none";
+        rowDate.classList.add("singolo");
+        inputAl.value = inputDal.value;
+      } else {
+        boxAl.style.display = "block";
+        rowDate.classList.remove("singolo");
+        if (!inputAl.value && inputDal.value) {
+          inputAl.value = inputDal.value;
+        }
+      }
+    }
+
+    function aggiornaTitoliPeriodi() {
+      const cards = document.querySelectorAll(".periodo-card");
+      cards.forEach((card, index) => {
+        card.querySelector(".periodo-titolo").textContent = `Periodo ${index + 1}`;
+      });
+    }
+
+    function aggiungiPeriodo() {
+      const contenitore = document.getElementById("lista-periodi");
+      const mostraRimuovi = contenitore.children.length > 0;
+      contenitore.appendChild(creaBloccoPeriodo(mostraRimuovi));
+      aggiornaTitoliPeriodi();
+    }
+
+    function rimuoviPeriodo(btn) {
+      btn.closest(".periodo-card").remove();
+      aggiornaTitoliPeriodi();
+    }
+
+    function ripristinaForm() {
+      const haDati = Array.from(document.querySelectorAll(".input-dal, .input-ore, .input-motivo, .input-note"))
+        .some(el => el.value && el.value.trim() !== "");
+
+      if (haDati && !confirm("Vuoi azzerare la richiesta corrente?")) {
+        return;
+      }
+
+      document.getElementById("lista-periodi").innerHTML = "";
+      document.getElementById("errore").style.display = "none";
+      aggiungiPeriodo();
+    }
+
+    function gestisciMotivoPeriodo(selectEl) {
+      const card = selectEl.closest(".periodo-card");
+      const boxNote = card.querySelector(".box-note-periodo");
+      const noteInput = card.querySelector(".input-note");
+
+      if (selectEl.value === "ALTRO") {
+        boxNote.style.display = "block";
+        noteInput.focus();
+      } else {
+        boxNote.style.display = "none";
+        noteInput.value = "";
+      }
+    }
+
+    function dataAAAAMMGG(dataISO) {
+      return dataISO.replaceAll("-", "");
+    }
+
+    function dataIT(dataISO) {
+      const [anno, mese, giorno] = dataISO.split("-");
+      return `${giorno}/${mese}/${anno}`;
+    }
+
+    function generaEmail() {
+      const cards = document.querySelectorAll(".periodo-card");
+      const mailA = pulisciIndirizzi(document.getElementById("mailA").value);
+      const mailCC = pulisciIndirizzi(document.getElementById("mailCC").value);
+      const errore = document.getElementById("errore");
+
+      errore.style.display = "none";
+
+      const periodi = [];
+      for (let i = 0; i < cards.length; i++) {
+        const num = i + 1;
+        const giornoSingolo = cards[i].querySelector(".input-singolo").checked;
+        const dal = cards[i].querySelector(".input-dal").value;
+        const al = giornoSingolo ? dal : cards[i].querySelector(".input-al").value;
+        const ore = cards[i].querySelector(".input-ore").value.trim();
+        const motivo = cards[i].querySelector(".input-motivo").value;
+        const note = cards[i].querySelector(".input-note").value.trim();
+
+        if (!dal || (!giornoSingolo && !al)) {
+          errore.textContent = `Compila le date per il Periodo ${num}.`;
+          errore.style.display = "block";
+          return;
+        }
+        if (!giornoSingolo && al < dal) {
+          errore.textContent = `Nel Periodo ${num} la data 'Al' non può essere precedente alla data 'Dal'.`;
+          errore.style.display = "block";
+          return;
+        }
+        if (!motivo) {
+          errore.textContent = `Seleziona una motivazione per il Periodo ${num}.`;
+          errore.style.display = "block";
+          return;
+        }
+        if (motivo === "ALTRO" && !note) {
+          errore.textContent = `Nel Periodo ${num} hai selezionato ALTRO: inserisci i dettagli.`;
+          errore.style.display = "block";
+          return;
+        }
+
+        periodi.push({ dal, al, giornoSingolo, ore, motivo, note });
+      }
+
+      if (!mailA) {
+        errore.textContent = "Inserisci almeno un indirizzo nel campo A:.";
+        errore.style.display = "block";
+        return;
+      }
+
+      const dataSigla = dataAAAAMMGG(periodi[0].dal);
+      const oggetto = `(${dataSigla}) - RICHIESTA FERIE/PERMESSI`;
+
+      let corpo = `Buongiorno,
+
+`;
+      corpo += `comunico la seguente richiesta:
+
+`;
+
+      if (periodi.length === 1) {
+        const p = periodi[0];
+        if (p.giornoSingolo) {
+          corpo += `• Giorno: ${dataIT(p.dal)}
+`;
+        } else {
+          corpo += `• Dal: ${dataIT(p.dal)}
+`;
+          corpo += `• Al: ${dataIT(p.al)}
+`;
+        }
+        if (p.ore) {
+          corpo += `• Permessi ad ore: ${p.ore}
+`;
+        }
+        corpo += `• Motivazione: ${p.motivo}
+`;
+        if (p.motivo === "ALTRO" && p.note) {
+          corpo += `• Dettagli: ${p.note}
+`;
+        }
+      } else {
+        periodi.forEach((p, idx) => {
+          corpo += `Periodo ${idx + 1}:
+`;
+          if (p.giornoSingolo) {
+            corpo += `• Giorno: ${dataIT(p.dal)}
+`;
+          } else {
+            corpo += `• Dal: ${dataIT(p.dal)}
+`;
+            corpo += `• Al: ${dataIT(p.al)}
+`;
+          }
+          if (p.ore) {
+            corpo += `• Permessi ad ore: ${p.ore}
+`;
+          }
+          corpo += `• Motivazione: ${p.motivo}
+`;
+          if (p.motivo === "ALTRO" && p.note) {
+            corpo += `• Dettagli: ${p.note}
+`;
+          }
+          corpo += `
+`;
+        });
+      }
+
+      corpo += `
+Grazie.`;
+
+      let mailtoLink = `mailto:${encodeURIComponent(mailA)}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
+      if (mailCC) {
+        mailtoLink += `&cc=${encodeURIComponent(mailCC)}`;
+      }
+
+      window.location.href = mailtoLink;
+    }
+
+    caricaDestinatari();
+    aggiungiPeriodo();
+  </script>
+</body>
+</html>
