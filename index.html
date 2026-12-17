@@ -577,7 +577,11 @@
         return;
       }
 
-      const dataSigla = dataAAAAMMGG(periodi[0].dal);
+      const oggi = new Date();
+      const anno = oggi.getFullYear();
+      const mese = String(oggi.getMonth() + 1).padStart(2, "0");
+      const giorno = String(oggi.getDate()).padStart(2, "0");
+      const dataSigla = `${anno}${mese}${giorno}`;
       const oggetto = `(${dataSigla}) - RICHIESTA FERIE/PERMESSI`;
 
       let corpo = `Buongiorno,\n\n`;
