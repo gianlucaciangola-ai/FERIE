@@ -331,6 +331,14 @@
         .join("; ");
     }
 
+    function indirizziPerMailto(testo) {
+      return testo
+        .split(/[,;]+/)
+        .map(addr => addr.trim())
+        .filter(Boolean)
+        .join(",");
+    }
+
     function caricaDestinatari() {
       let savedA = null;
       let savedCC = null;
@@ -572,68 +580,52 @@
       const dataSigla = dataAAAAMMGG(periodi[0].dal);
       const oggetto = `(${dataSigla}) - RICHIESTA FERIE/PERMESSI`;
 
-      let corpo = `Buongiorno,
-
-`;
-      corpo += `comunico la seguente richiesta:
-
-`;
+      let corpo = `Buongiorno,\n\n`;
+      corpo += `comunico la seguente richiesta:\n\n`;
 
       if (periodi.length === 1) {
         const p = periodi[0];
         if (p.giornoSingolo) {
-          corpo += `• Giorno: ${dataIT(p.dal)}
-`;
+          corpo += `• Giorno: ${dataIT(p.dal)}\n`;
         } else {
-          corpo += `• Dal: ${dataIT(p.dal)}
-`;
-          corpo += `• Al: ${dataIT(p.al)}
-`;
+          corpo += `• Dal: ${dataIT(p.dal)}\n`;
+          corpo += `• Al: ${dataIT(p.al)}\n`;
         }
         if (p.ore) {
-          corpo += `• Permessi ad ore: ${p.ore}
-`;
+          corpo += `• Permessi ad ore: ${p.ore}\n`;
         }
-        corpo += `• Motivazione: ${p.motivo}
-`;
+        corpo += `• Motivazione: ${p.motivo}\n`;
         if (p.motivo === "ALTRO" && p.note) {
-          corpo += `• Dettagli: ${p.note}
-`;
+          corpo += `• Dettagli: ${p.note}\n`;
         }
       } else {
         periodi.forEach((p, idx) => {
-          corpo += `Periodo ${idx + 1}:
-`;
+          corpo += `Periodo ${idx + 1}:\n`;
           if (p.giornoSingolo) {
-            corpo += `• Giorno: ${dataIT(p.dal)}
-`;
+            corpo += `• Giorno: ${dataIT(p.dal)}\n`;
           } else {
-            corpo += `• Dal: ${dataIT(p.dal)}
-`;
-            corpo += `• Al: ${dataIT(p.al)}
-`;
+            corpo += `• Dal: ${dataIT(p.dal)}\n`;
+            corpo += `• Al: ${dataIT(p.al)}\n`;
           }
           if (p.ore) {
-            corpo += `• Permessi ad ore: ${p.ore}
-`;
+            corpo += `• Permessi ad ore: ${p.ore}\n`;
           }
-          corpo += `• Motivazione: ${p.motivo}
-`;
+          corpo += `• Motivazione: ${p.motivo}\n`;
           if (p.motivo === "ALTRO" && p.note) {
-            corpo += `• Dettagli: ${p.note}
-`;
+            corpo += `• Dettagli: ${p.note}\n`;
           }
-          corpo += `
-`;
+          corpo += `\n`;
         });
       }
 
-      corpo += `
-Grazie.`;
+      corpo += `\nGrazie.`;
 
-      let mailtoLink = `mailto:${encodeURIComponent(mailA)}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
-      if (mailCC) {
-        mailtoLink += `&cc=${encodeURIComponent(mailCC)}`;
+      const mailtoA = indirizziPerMailto(mailA);
+      const mailtoCC = indirizziPerMailto(mailCC);
+
+      let mailtoLink = `mailto:${encodeURIComponent(mailtoA)}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
+      if (mailtoCC) {
+        mailtoLink += `&cc=${encodeURIComponent(mailtoCC)}`;
       }
 
       window.location.href = mailtoLink;
